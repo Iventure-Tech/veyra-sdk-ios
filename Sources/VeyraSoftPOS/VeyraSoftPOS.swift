@@ -511,6 +511,14 @@ public struct MerchantTransaction: Sendable, Hashable {
     /// unconfirmed** — render it as "not confirmed yet" (or nothing), never as "not received".
     /// Settlement fact only; `status` remains the payment outcome.
     public let creditConfirmationStatus: String?
+    /// Merchant QR payments only: whether a wallet has claimed the QR. `true` once a customer's
+    /// wallet has scanned it and its payment reached the gateway: a payment is under way and
+    /// nobody else can pay this QR, so take it off the screen and show "payment pending" while
+    /// `status` is still `PENDING`. `false` when a claimed QR was released again (the payment was
+    /// never sent to the bank, so the QR can be paid while it has not expired). Nil while no
+    /// wallet has claimed it, and on every other rail. It says who holds the QR, never how the
+    /// payment ended: `status` remains the outcome.
+    public let isQrClaimed: Bool?
 
     public init(
         merchantTransactionReference: String,
@@ -532,7 +540,8 @@ public struct MerchantTransaction: Sendable, Hashable {
         cardholderName: String? = nil,
         creditTransactionID: String? = nil,
         isCreditConfirmationSupported: Bool? = nil,
-        creditConfirmationStatus: String? = nil
+        creditConfirmationStatus: String? = nil,
+        isQrClaimed: Bool? = nil
     ) {
         self.merchantTransactionReference = merchantTransactionReference
         self.merchantOrderID = merchantOrderID
@@ -551,6 +560,7 @@ public struct MerchantTransaction: Sendable, Hashable {
         self.creditTransactionID = creditTransactionID
         self.isCreditConfirmationSupported = isCreditConfirmationSupported
         self.creditConfirmationStatus = creditConfirmationStatus
+        self.isQrClaimed = isQrClaimed
     }
 }
 
@@ -1586,7 +1596,8 @@ public final class VeyraSoftPOS: @unchecked Sendable {
 
     /// Build the receipt for one transaction: display fields plus a `qrPayload` JSON scannable by
     /// the wallet's receipt scanner. The registered merchant's name/address are folded in. `nil`
-    /// when the reference is unknown.
+    /// when the reference is unknown, or when the payment is PENDING, ACCEPTED or RETRY: a receipt
+    /// exists only for APPROVED, DECLINED or FAILED, so don't offer one before.
     public func receipt(merchantTransactionReference: String) async throws -> MerchantReceipt? {
         let merchant = loadStoredMerchant()
         let name = merchant?.merchantName ?? ""
@@ -1802,7 +1813,8 @@ public final class VeyraSoftPOS: @unchecked Sendable {
             cardholderName: r.cardholderName,
             creditTransactionID: r.creditTransactionId,
             isCreditConfirmationSupported: r.isCreditConfirmationSupported?.boolValue,
-            creditConfirmationStatus: r.creditConfirmationStatus
+            creditConfirmationStatus: r.creditConfirmationStatus,
+            isQrClaimed: r.isQrClaimed?.boolValue
         )
     }
 
