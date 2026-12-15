@@ -195,7 +195,7 @@ public struct VerifyAccountParams: Sendable, Hashable {
     }
 }
 
-/// The card to add with `VeyraWallet.digitise(_:)` — the same fields, and the same required
+/// The token to add with `VeyraWallet.digitise(_:)` — the same fields, and the same required
 /// ones, as Android's and React Native's `DigitiseParams`.
 public struct DigitiseParams: Sendable, Hashable {
     public var accountNumber: String
@@ -217,14 +217,14 @@ public struct DigitiseParams: Sendable, Hashable {
     public var bvn: String?
     public var accountHolderAddress: String?
     public var mobileNumber: String?
-    /// Your own unique ID for this add-card. Set one to be able to cancel it with
+    /// Your own unique ID for this add-token. Set one to be able to cancel it with
     /// `VeyraWallet.cancelDigitise(clientRequestID:)`; leave it `nil` and the SDK generates one.
     public var clientRequestID: String?
     public var accountNumberSource: AccountNumberSource?
     public var deviceScore: TrustScore?
     public var accountScore: TrustScore?
     public var recommendationReasons: [TokenizationRecommendationReason]?
-    /// Shown on the stored card.
+    /// Shown on the stored token.
     public var bankName: String?
 
     public init(
@@ -264,8 +264,8 @@ public struct DigitiseParams: Sendable, Hashable {
     }
 }
 
-/// A token (tokenised card) in this wallet, from `tokens()`, `token(_:)` and `activeToken()`. The
-/// same type, with the same fields, as Android and React Native `Token`. It carries no card data:
+/// A token (token) in this wallet, from `tokens()`, `token(_:)` and `activeToken()`. The
+/// same type, with the same fields, as Android and React Native `Token`. It carries no token data:
 /// the token material itself stays in secure storage and is never exposed.
 public struct Token: Sendable, Hashable, Identifiable {
     /// Token unique reference — the identifier every wallet call takes.
@@ -275,9 +275,9 @@ public struct Token: Sendable, Hashable, Identifiable {
     public let maskedPAN: String
     /// Last four digits of the token's number (empty when unavailable).
     public let panLastFour: String
-    /// The card's display name — the scheme's application label and the masked last four, e.g.
-    /// `AFRIGO ****1234`. It is **not** a person's name, and it is what the card presents to a
-    /// terminal in EMV tag `5F20`, so a receipt and this field read the same. Empty on cards added
+    /// The token's display name — the scheme's application label and the masked last four, e.g.
+    /// `AFRIGO ****1234`. It is **not** a person's name, and it is what the token presents to a
+    /// terminal in EMV tag `5F20`, so a receipt and this field read the same. Empty on tokens added
     /// before it existed.
     public let cardHolderName: String
     /// Expiry for display, "MM/YY" (empty when the token carries none).
@@ -286,8 +286,8 @@ public struct Token: Sendable, Hashable, Identifiable {
     public let bankName: String?
     /// The card scheme, when known.
     public let cardScheme: CardScheme?
-    /// The token's lifecycle status as the SDK last saw it — lets a card list say *why* a card is
-    /// not payable (suspended, pending activation, expired) without a network call per card.
+    /// The token's lifecycle status as the SDK last saw it — lets a token list say *why* a token is
+    /// not payable (suspended, pending activation, expired) without a network call per token.
     /// `nil` when the token has never been status-synced.
     public let status: TokenStatus?
     /// True when the token is activated and can pay.
@@ -505,7 +505,7 @@ public enum ActivationFailureCode: Sendable, Hashable {
 }
 
 /// The server's token-delete recommendation after an exhausted activation cycle: `.must` after
-/// an exhausted add-card cycle (the token was never legitimately owned — delete it and start
+/// an exhausted add-token cycle (the token was never legitimately owned — delete it and start
 /// over), `.may` after account verification (deletion is advisory), absent otherwise.
 public enum RecommendDelete: Sendable, Hashable {
     case must
@@ -604,9 +604,9 @@ public struct TokenStatusUpdateResponse: Sendable, Hashable {
     /// The token's state after the call (e.g. `"DEACTIVATED"`), when the server answered.
     public let status: String?
     public let message: String?
-    /// The outcome of the call — `APPROVED` (done; the card was removed from this device), `FAILED`,
+    /// The outcome of the call — `APPROVED` (done; the token was removed from this device), `FAILED`,
     /// (also when it never reached Veyra) or `PENDING` (sent, no usable answer). Only `APPROVED`
-    /// removes the card locally.
+    /// removes the token locally.
     public let responseStatus: String
     public let responseStatusReason: String?
 
@@ -629,7 +629,7 @@ public struct BankList: Sendable, Hashable {
     public let message: String?
 }
 
-/// A card's status on the server (a read). `APPROVED` with ``tokenStatus`` (`"ACTIVE"`,
+/// A token's status on the server (a read). `APPROVED` with ``tokenStatus`` (`"ACTIVE"`,
 /// `"SUSPENDED"`…), or the reason the check could not be made. Never `PENDING`.
 public struct TokenStatusResult: Sendable, Hashable {
     public let tokenStatus: String?
@@ -748,8 +748,8 @@ public struct PaymentQr: Sendable, Hashable {
 /// A payment was refused on the phone before anything was built or sent — delivered to the handlers
 /// passed to `observePaymentRefusals`. The same payload as Android and React Native
 /// `WalletPaymentRefusal`. ``type`` says which refusal, and the advice differs: `requireOnline`
-/// (connect and try again), `amountExceedCardLimit` (pay less or use another card — going online
-/// does not help), `deviceNotBound` (remove the card and add it again on this phone).
+/// (connect and try again), `amountExceedCardLimit` (pay less or use another token — going online
+/// does not help), `deviceNotBound` (remove the token and add it again on this phone).
 public struct WalletPaymentRefusal: Sendable, Hashable {
     /// `"requireOnline"`, `"amountExceedCardLimit"` or `"deviceNotBound"`.
     public let type: String
@@ -757,7 +757,7 @@ public struct WalletPaymentRefusal: Sendable, Hashable {
     public let tokenUniqueReference: String?
     /// The amount that was refused, in minor units.
     public let amountMinorUnits: Int64
-    /// The card's per-payment cap in minor units — on `amountExceedCardLimit` only, when known.
+    /// The token's per-payment cap in minor units — on `amountExceedCardLimit` only, when known.
     public let cardLimitMinorUnits: Int64?
     /// The rail the payment was attempted on: `CPM_QR` or `MPM_QR` (iOS has no tap-to-pay).
     public let rail: String
@@ -774,10 +774,10 @@ public struct WalletPaymentRefusal: Sendable, Hashable {
     }
 }
 
-/// A card's lifecycle status changed — the issuer suspended, reactivated, expired or deactivated
+/// A token's lifecycle status changed — the issuer suspended, reactivated, expired or deactivated
 /// it. Delivered to `VeyraWallet.shared.observeTokenStatusChanged`.
 public struct TokenStatusChangedEvent: Sendable, Hashable {
-    /// Which card. Fires per card, so an app holding several must check it.
+    /// Which token. Fires per token, so an app holding several must check it.
     public let tokenUniqueReference: String
     /// `ACTIVE`, `PENDING_ACTIVATION`, `SUSPENDED`, `DEACTIVATED`, `EXPIRED`, or `UNKNOWN` for a
     /// value this SDK build does not recognise.
@@ -785,14 +785,14 @@ public struct TokenStatusChangedEvent: Sendable, Hashable {
     /// The status exactly as stored, recognised or not. For `UNKNOWN` this is the only thing that
     /// identifies it — quote it in logs and support calls.
     public let rawStatus: String
-    /// Whether the card can pay **right now**, as the SDK's own payment gates read it. `false` for
+    /// Whether the token can pay **right now**, as the SDK's own payment gates read it. `false` for
     /// suspended, pending-activation, expired, deactivated and unrecognised statuses alike.
     ///
-    /// This answers "is the card alive", not "can it pay this amount": a card whose payment keys
+    /// This answers "is the token alive", not "can it pay this amount": a token whose payment keys
     /// are exhausted reports `canPay == true` here and refuses the payment through
     /// `requiresOnline`. Two different questions, deliberately.
     public let canPay: Bool
-    /// What the card held before, or `nil` when this is the first status it has ever had.
+    /// What the token held before, or `nil` when this is the first status it has ever had.
     public let previousStatus: String?
 }
 
@@ -822,7 +822,7 @@ public struct WalletTransactionResolvedEvent: Sendable, Hashable {
     /// The hash identifying this payment on every rail — the same value a receipt links on, and
     /// what you pass to look the row up again.
     public let transactionHash: String
-    /// The card that paid.
+    /// The token that paid.
     public let tokenUniqueReference: String?
     /// `APPROVED`, `DECLINED` or `FAILED` when the payment ended, or `ACCEPTED` (not final — the
     /// final status follows). Never `PENDING`.
@@ -837,18 +837,18 @@ public struct WalletTransactionResolvedEvent: Sendable, Hashable {
     public let merchantName: String
 }
 
-/// A card's payment-key state changed — delivered by `observeTokenKeyStateChanged(onTokenKeyStateChanged:)`.
+/// A token's payment-key state changed — delivered by `observeTokenKeyStateChanged(onTokenKeyStateChanged:)`.
 ///
 /// The same event Android and React Native deliver as `TokenKeyStateEvent`.
 public struct TokenKeyStateEvent: Sendable, Hashable {
-    /// Which card. Fires per card, so an app holding several must check it.
+    /// Which token. Fires per token, so an app holding several must check it.
     public let tokenUniqueReference: String
-    /// `true` when the card cannot pay until the SDK refreshes its keys — the same value
+    /// `true` when the token cannot pay until the SDK refreshes its keys — the same value
     /// `Token.requiresOnline` carries.
     public let requiresOnline: Bool
-    /// `true` when the backend has refused this device payment keys for the card (it was added on
+    /// `true` when the backend has refused this device payment keys for the token (it was added on
     /// another device, or before this app was reinstalled). Going online cannot fix it, so
-    /// `requiresOnline` is `false` alongside it: prompt the user to add the card again. The same
+    /// `requiresOnline` is `false` alongside it: prompt the user to add the token again. The same
     /// value `Token.deviceNotBound` carries.
     public let deviceNotBound: Bool
 
@@ -939,14 +939,14 @@ public struct TransactionSummary: Sendable, Hashable {
 }
 
 /// A scanned merchant receipt, linked to a transaction by `transactionHash`.
-/// The outcome of choosing the card payments use (`setActiveToken`). On the phone; nothing is sent.
+/// The outcome of choosing the token payments use (`setActiveToken`). On the phone; nothing is sent.
 /// `APPROVED`: selected. `FAILED`: not selected, `responseStatusReason` says why — `CARD_NOT_FOUND`
-/// (no such card in this wallet).
+/// (no such token in this wallet).
 public struct TokenSelection: Sendable, Hashable {
     public let responseStatus: String
     public let responseStatusReason: String?
     public let message: String?
-    /// True when the card is now the one payments use.
+    /// True when the token is now the one payments use.
     public var selected: Bool { responseStatus == ResponseStatus.approved }
 }
 
@@ -1055,15 +1055,15 @@ public final class VeyraWallet: @unchecked Sendable {
     /// Configure the SDK for the customer your app has signed in. Call at every launch, before
     /// any service use (subsequent calls reconfigure).
     ///
-    /// Cards, keys, history and receipts are kept **per customer**, and the SDK never remembers
+    /// Tokens, keys, history and receipts are kept **per customer**, and the SDK never remembers
     /// who is signed in, so `customerID` is required every time. The same customer again changes
     /// nothing and downloads nothing; a different customer stops the previous customer's work and
-    /// opens the new customer's cards. Observer registrations are dropped on a switch — register
+    /// opens the new customer's tokens. Observer registrations are dropped on a switch — register
     /// them again after this call. Call `signOut()` when a customer logs out.
     ///
     /// - Parameters:
     ///   - customerID: The customer your app has authenticated. Sent to Veyra on the wallet's
-    ///     card requests (add card, eligibility, activation) so support can find them; device
+    ///     token requests (add token, eligibility, activation) so support can find them; device
     ///     logs only ever show it masked.
     ///   - provider: How the SDK reaches Veyra — required, no default: your `VeyraAssertionProvider` or
     ///     `VeyraProxyProvider`. A combined app passes the same one to both SDKs.
@@ -1109,7 +1109,7 @@ public final class VeyraWallet: @unchecked Sendable {
     }
 
     /// The customer has logged out: stop everything the wallet runs for them and drop every
-    /// observer registration. Their cards, keys, history and receipts stay on the device for when
+    /// observer registration. Their tokens, keys, history and receipts stay on the device for when
     /// they sign in again (nothing is downloaded then). Until the next `configure` every call
     /// throws `VeyraError.notSignedIn`.
     public static func signOut() {
@@ -1199,7 +1199,7 @@ public final class VeyraWallet: @unchecked Sendable {
         guard let kmp else {
             if configuration == nil { throw VeyraError.notConfigured }
             // One failure line per signed-out period says a call was refused and how long
-            // after the sign-out, so a host that treats the throw as "no card" still leaves a trace.
+            // after the sign-out, so a host that treats the throw as "no token" still leaves a trace.
             OperationFailureLog.shared.reportNotSignedIn(action: nil)
             throw VeyraError.notSignedIn
         }
@@ -1255,7 +1255,7 @@ extension VeyraWallet {
     /// ``cancelDigitise(clientRequestID:)``; leave it `nil` and the SDK generates one. Either way,
     /// cancelling the Swift `Task` that awaits this call cancels it while it is still on the
     /// device: it then returns `NOT_SENT` / `CANCELLED`. Once the request has been sent a cancel
-    /// is refused and the card is added (or refused) as normal.
+    /// is refused and the token is added (or refused) as normal.
     public func digitise(_ params: DigitiseParams) async throws -> DigitiseResult {
         // With no ID from the app, one is made here rather than by the core, so cancelling the
         // Task can still name this digitisation.
@@ -1407,7 +1407,7 @@ extension VeyraWallet {
     /// created — for a digitise that ended `"FAILED"` with `NO_RESPONSE_RECEIVED` or `UPSTREAM_ERROR`
     /// after it was sent, whose token details never reached this device. Only this device can do it.
     ///
-    /// - `"APPROVED"` — deactivated (or already was); `tokenUniqueReference` names it. If that card
+    /// - `"APPROVED"` — deactivated (or already was); `tokenUniqueReference` names it. If that token
     ///   is on this device, it is removed with its data.
     /// - `"FAILED"` / `NO_TOKEN_CREATED` — the digitise ended before a token was created.
     /// - `"FAILED"` / `DIGITISATION_NOT_FOUND` — no finished digitise with that ID from this device.
@@ -1508,32 +1508,32 @@ extension VeyraWallet {
 
     // ── Payment refusals ───────────────────────────────────────────────────────────────
 
-    /// Observe payments refused before any proof was built, **for one card**.
+    /// Observe payments refused before any proof was built, **for one token**.
     ///
     /// Handlers are registered against a token's unique reference and only ever hear about
-    /// that card. Registering the same card again replaces its handlers; other cards are
+    /// that token. Registering the same token again replaces its handlers; other tokens are
     /// untouched. Call ``stopObservingPaymentRefusals(forTokenUniqueReference:)`` to clear one.
     ///
     /// Two callbacks, because the advice differs and giving the payer the wrong one wastes
     /// their time:
-    /// - `onRequireOnline` — the card's payment keys need refreshing and the wallet could not
+    /// - `onRequireOnline` — the token's payment keys need refreshing and the wallet could not
     ///   reach the server. Tell the payer to connect and try again.
-    /// - `onAmountExceedCardLimit` — the amount is larger than this card can carry in one
+    /// - `onAmountExceedCardLimit` — the amount is larger than this token can carry in one
     ///   payment. **Never tell them to go online here**: a refreshed key carries the same cap,
     ///   so they would connect, retry and fail identically with no way to learn what was
-    ///   wrong. Tell them to pay less or use another card. `cardLimitMinorUnits` is that cap
+    ///   wrong. Tell them to pay less or use another token. `cardLimitMinorUnits` is that cap
     ///   when it is known, and `nil` when it could not be read — omit the figure rather than
     ///   show a guess.
     ///
-    /// - `onDeviceNotBound` (optional) — the card was added on another device (or before this
+    /// - `onDeviceNotBound` (optional) — the token was added on another device (or before this
     ///   app was reinstalled) and cannot be issued payment keys here. Neither going online nor
-    ///   a smaller amount helps: tell the payer to add the card again on this phone. Unlike the
-    ///   other two this *is* a card state — `Token.deviceNotBound` reads `true` too.
+    ///   a smaller amount helps: tell the payer to add the token again on this phone. Unlike the
+    ///   other two this *is* a token state — `Token.deviceNotBound` reads `true` too.
     ///
-    /// The first two report **this payment**, not the card's state: `requiresOnline` on a card answers
-    /// the different question "can this card pay *anything* offline?" and stays `false` for a
-    /// card that can still make smaller payments. Show a message about the payment that just
-    /// failed; don't grey the card out on the strength of one refused amount.
+    /// The first two report **this payment**, not the token's state: `requiresOnline` on a token answers
+    /// the different question "can this token pay *anything* offline?" and stays `false` for a
+    /// token that can still make smaller payments. Show a message about the payment that just
+    /// failed; don't grey the token out on the strength of one refused amount.
     ///
     /// These fire from the QR rails (`rail` is `"CPM_QR"` or `"MPM_QR"`); there is no
     /// tap-to-pay on iOS, so no `"TAP"` refusal can occur. The pay calls also answer the same
@@ -1541,7 +1541,7 @@ extension VeyraWallet {
     /// `AMOUNT_EXCEEDS_CARD_LIMIT` — this observer is additional, for hosts that would rather
     /// handle refusals in one place than at every call site.
     ///
-    /// A refusal the SDK could not attribute to a card reaches **every** registered handler
+    /// A refusal the SDK could not attribute to a token reaches **every** registered handler
     /// rather than none: the payer was refused either way. The callback's own
     /// `tokenUniqueReference` is `nil` in that case, so a host can tell the two apart.
     ///
@@ -1561,7 +1561,7 @@ extension VeyraWallet {
         )
     }
 
-    /// Stop observing payment refusals for one card; its handlers fire no more. Other cards'
+    /// Stop observing payment refusals for one token; its handlers fire no more. Other tokens'
     /// registrations are unaffected.
     public func stopObservingPaymentRefusals(forTokenUniqueReference tokenUniqueReference: String) throws {
         try requireKmp().stopObservingPaymentRefusals(tokenUniqueReference: tokenUniqueReference)
@@ -1569,13 +1569,13 @@ extension VeyraWallet {
 
     // ── The SDK tells you when stored truth changes ────────────────────────────────────
 
-    /// Observe the issuer changing a card's status — suspended, reactivated, expired,
+    /// Observe the issuer changing a token's status — suspended, reactivated, expired,
     /// deactivated.
     ///
     /// **Why you want this.** The SDK polls token status in the background and writes the
     /// answer to its store. Without this observer your app finds out only the next time it
-    /// reads `tokens()` — which, if the customer is already sitting on a card screen, means it
-    /// never finds out at all. They tap a card your UI still shows as usable, and it fails at
+    /// reads `tokens()` — which, if the customer is already sitting on a token screen, means it
+    /// never finds out at all. They tap a token your UI still shows as usable, and it fails at
     /// the terminal.
     ///
     /// `canPay` is the SDK's own answer, not something to re-derive from `status`: it is
@@ -1586,11 +1586,11 @@ extension VeyraWallet {
     ///   `SUSPENDED`, `DEACTIVATED`, `EXPIRED`, or `UNKNOWN` for a value this build does not
     ///   know. `rawStatus` is the literal as stored; quote it in logs and support calls,
     ///   because for `UNKNOWN` it is the only thing that identifies the status.
-    /// - `previousStatus` is what the card held before, or `nil` if this is its first status —
+    /// - `previousStatus` is what the token held before, or `nil` if this is its first status —
     ///   useful because the *transition* is often what you act on (`ACTIVE` → `SUSPENDED`
     ///   deserves an interruption; `PENDING_ACTIVATION` → `ACTIVE` is good news).
     ///
-    /// Register once, at start-up — not per card screen. It fires for **any** stored card,
+    /// Register once, at start-up — not per token screen. It fires for **any** stored token,
     /// including ones no screen is showing, which is the case that matters.
     ///
     /// It does **not** replay: an app that was not running when the status changed is served
@@ -1690,30 +1690,30 @@ extension VeyraWallet {
         try requireKmp().stopObservingCreditConfirmation()
     }
 
-    /// Observe a card running out of payment keys — or getting them back.
+    /// Observe a token running out of payment keys — or getting them back.
     ///
-    /// Cards hold a pool of single-use payment keys. When it is exhausted the card cannot pay
+    /// Tokens hold a pool of single-use payment keys. When it is exhausted the token cannot pay
     /// until the SDK refreshes them, which is the state `Token.requiresOnline` reports.
     /// `requiresOnline` here is that **same value** — the observer and `tokens()` read one
     /// function, so a callback can never contradict the list you are about to draw.
     ///
     /// **What it covers, and what it does not.** It fires when a payment consumes a key and
     /// when a refresh delivers new ones — the moments the SDK is actually executing. Keys also
-    /// expire by *clock*, which happens with no code running at all: a card whose last key
+    /// expire by *clock*, which happens with no code running at all: a token whose last key
     /// expires while your app sits idle is reported as `requiresOnline` by the next `tokens()`
     /// read, exactly as it is today, and **nothing fires**. Write your UI copy accordingly and
-    /// keep reading the card list when a screen appears.
+    /// keep reading the token list when a screen appears.
     ///
-    /// The first evaluation of a card after launch is a silent baseline — there is nothing to
+    /// The first evaluation of a token after launch is a silent baseline — there is nothing to
     /// compare against yet, and at launch you are reading `tokens()` anyway.
     ///
     /// Observation only: there is deliberately no API to trigger a key refresh. The SDK owns
     /// when keys are replenished.
     ///
-    /// **A card that can never be re-keyed here.** When the backend refuses this device payment
-    /// keys for a card — it was added on another device, or before this app was reinstalled —
+    /// **A token that can never be re-keyed here.** When the backend refuses this device payment
+    /// keys for a token — it was added on another device, or before this app was reinstalled —
     /// the event carries `deviceNotBound == true` and `requiresOnline == false` (going online
-    /// cannot help): prompt the user to add the card again.
+    /// cannot help): prompt the user to add the token again.
     ///
     /// One listener receives every change as a `TokenKeyStateEvent`, as on Android and React
     /// Native. Callbacks arrive on the main thread. Observing again replaces the previous
@@ -1731,7 +1731,7 @@ extension VeyraWallet {
         }
     }
 
-    /// The event one key-state change delivers. A card the backend will not re-key on this
+    /// The event one key-state change delivers. A token the backend will not re-key on this
     /// device is never "requires online", whatever the core reported alongside it.
     static func tokenKeyStateEvent(tokenUniqueReference: String, requiresOnline: Bool, deviceNotBound: Bool) -> TokenKeyStateEvent {
         TokenKeyStateEvent(
@@ -1741,7 +1741,7 @@ extension VeyraWallet {
         )
     }
 
-    /// Stop observing card key state changes; no further callbacks fire.
+    /// Stop observing token key state changes; no further callbacks fire.
     public func stopObservingTokenKeyStateChanged() throws {
         try requireKmp().stopObservingCardKeyState()
     }
@@ -1896,13 +1896,13 @@ extension VeyraWallet {
         }
     }
 
-    /// A card's transaction history: the last `limit` payments made with it, on every rail this
+    /// A token's transaction history: the last `limit` payments made with it, on every rail this
     /// platform has (payment QR, scan-to-pay), most recent first. Each `TransactionSummary` carries
     /// the outcome, the merchant and, where the merchant's bank supports it, the credit
     /// confirmation — as the SDK last recorded them; the SDK keeps open rows up to date by itself.
     ///
-    /// Local read — no network call. Empty when no card on this device has that reference, or the
-    /// card has no payments yet. Android's and React Native's `getTransactions`, with the same
+    /// Local read — no network call. Empty when no token on this device has that reference, or the
+    /// token has no payments yet. Android's and React Native's `getTransactions`, with the same
     /// default.
     public func transactions(tokenUniqueReference: String, limit: Int = 50) async throws -> [TransactionSummary] {
         try await call { kmp in

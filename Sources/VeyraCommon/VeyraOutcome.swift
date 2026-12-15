@@ -9,7 +9,7 @@ import Foundation
 /// | Status | Meaning | Your reference (order ID) | What to do |
 /// |---|---|---|---|
 /// | `APPROVED` | done | used — paid | complete |
-/// | `DECLINED` | done; someone with authority refused; no money moved | free | show the reason; another card or method may be tried under the **same** reference |
+/// | `DECLINED` | done; someone with authority refused; no money moved | free | show the reason; another token or method may be tried under the **same** reference |
 /// | `FAILED` | received, but not performed, and retrying with the same reference won't help | free, except after `94` (the order is paid or possibly paid) | fix the reason |
 /// | `PENDING` | may have been done; not known yet | used | **never retry**; the SDK resolves it in the background |
 /// | `ACCEPTED` | payments only: the customer was debited and the credit to the merchant's bank is queued; **not final** | used | **never retry**, and don't release goods yet; the SDK keeps checking and tells you when it becomes `APPROVED`, or `FAILED` / `CREDIT_FAILED` (the credit failed and the debit was reversed) |

@@ -77,7 +77,7 @@ public final class VeyraSDK: @unchecked Sendable {
     ///
     /// - Parameters:
     ///   - customerID: The customer your app has authenticated. The wallet sends it to Veyra on
-    ///     its card requests (add card, eligibility, activation) so support can find them;
+    ///     its token requests (add token, eligibility, activation) so support can find them;
     ///     SoftPOS never sends it. Device logs only ever show it masked.
     ///   - config: Both member SDKs' settings.
     ///   - provider: How both SDKs reach Veyra — one provider shared by wallet and SoftPOS: your
@@ -101,7 +101,7 @@ public final class VeyraSDK: @unchecked Sendable {
     }
 
     /// The customer has logged out: both member SDKs stop everything they run for them and drop
-    /// every observer registration. Their cards, merchant and history stay on the device for when
+    /// every observer registration. Their tokens, merchant and history stay on the device for when
     /// they sign in again.
     public static func signOut() {
         CustomerSession.shared.signOut()

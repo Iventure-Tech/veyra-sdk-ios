@@ -2,7 +2,7 @@
 
 import Foundation
 
-/// One bank in a bank list — the wallet's `banks(accountNumber:)` (banks a card can be added from)
+/// One bank in a bank list — the wallet's `banks(accountNumber:)` (banks a token can be added from)
 /// and SoftPOS's `banks()` (the merchant's settlement banks). The same type, with the same fields,
 /// as Android and React Native `Bank`.
 public struct Bank: Sendable, Hashable, Identifiable {
@@ -10,7 +10,7 @@ public struct Bank: Sendable, Hashable, Identifiable {
     public let slug: String
     /// Display name (e.g. `"9 payment service Bank"`).
     public let name: String
-    /// Institution code (e.g. `"120001"`) — what account verification, add-card and registration take.
+    /// Institution code (e.g. `"120001"`) — what account verification, add-token and registration take.
     public let institutionCode: String
 
     public var id: String { institutionCode }

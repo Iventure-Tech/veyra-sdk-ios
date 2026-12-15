@@ -6,7 +6,7 @@ import Foundation
 @_spi(VeyraInternal) import VeyraCommon
 
 extension VeyraSoftPOS {
-    /// Cancel the payment you started with `merchantOrderID` — a card tap (`tap.start`), a
+    /// Cancel the payment you started with `merchantOrderID` — a token tap (`tap.start`), a
     /// customer-QR charge (``chargeCustomerQr(_:merchantOrderID:)``) or a payment-QR create
     /// (``createPaymentContext(amountMinorUnits:currency:merchantOrderID:onExpired:)``). You don't
     /// say which: the order ID names the payment.
@@ -21,8 +21,8 @@ extension VeyraSoftPOS {
     /// - ``CancelResult/noPaymentInProgressForOrderID`` — no payment with that order ID is armed
     ///   or running here (wrong ID, never started, or already finished). Nothing changes.
     ///
-    /// A card tap can still be cancelled after the card has been read, up to the moment the
-    /// request is sent; the card's data is then discarded and never sent later.
+    /// A token tap can still be cancelled after the token has been read, up to the moment the
+    /// request is sent; the token's data is then discarded and never sent later.
     ///
     /// Answers at once and never throws. Cancelling the Swift `Task` that awaits a charge or a
     /// create does the same, without an answer.

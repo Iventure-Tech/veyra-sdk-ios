@@ -191,13 +191,13 @@ public struct MerchantStatusEvent: Sendable, Hashable {
 /// confirm screen shows. The amount/currency are read from the QR's cryptogram-covered data —
 /// the merchant confirms, never re-keys.
 public struct ScannedCustomerQr: Sendable {
-    /// The paying card for display: `•••• ` and its last four digits. Never more of the number.
+    /// The paying token for display: `•••• ` and its last four digits. Never more of the number.
     public let maskedCard: String
     /// Amount in minor units (e.g. kobo) — bound inside the QR's cryptogram.
     public let amountMinorUnits: Int64
     /// The currency, ISO 4217 numeric, three digits (e.g. `"566"`), as on every other Veyra type.
     public let currencyCode: String
-    /// Cardholder Name (EMV `5F20`) when the QR carried one — the paying card's display name,
+    /// Cardholder Name (EMV `5F20`) when the QR carried one — the paying token's display name,
     /// e.g. "AFRIGO ****1234". Display only (it rides outside the cryptogram-covered data):
     /// show it on the confirm screen, never branch a payment decision on it.
     public let cardholderName: String?
@@ -211,14 +211,14 @@ public struct ScannedCustomerQr: Sendable {
 /// | Status | Meaning | Order ID | What to do |
 /// |---|---|---|---|
 /// | `APPROVED` | done | used — paid | complete the sale |
-/// | `DECLINED` | someone with authority refused; no money moved | free | show the reason; another card or method may be tried under the **same** order ID |
+/// | `DECLINED` | someone with authority refused; no money moved | free | show the reason; another token or method may be tried under the **same** order ID |
 /// | `FAILED` | the gateway received it and did not perform it, and retrying with the same order ID won't help | free, except after `94` (the order is paid or possibly paid) | fix the reason |
 /// | `PENDING` | may have been done; not known yet | used | **never retry**; the SDK resolves it in the background |
 /// | `ACCEPTED` | payments only: the customer was debited and the credit to the merchant's bank is queued; **not final** | used | **never retry**, and don't release goods yet; the SDK keeps checking and tells you when it becomes `APPROVED`, or `FAILED` / `CREDIT_FAILED` (the credit failed and the debit was reversed) |
 /// | `RETRY` | reached the gateway, but was never sent to the bank; nothing was done | **unused** | fix the reason; retry with the **same** order ID |
 /// | `NOT_SENT` | never reached the gateway; nothing was done | **unused** | fix the reason; retry with the **same** order ID |
 /// The payment that already holds a merchant order ID, carried on a `FAILED` /
-/// `DUPLICATE_MERCHANT_ORDER_ID` refusal from a card tap, a customer-QR charge or a merchant QR.
+/// `DUPLICATE_MERCHANT_ORDER_ID` refusal from a token tap, a customer-QR charge or a merchant QR.
 ///
 /// The refusal only says "this order ID is used". ``responseStatus`` says what happened to the order:
 /// `APPROVED` means it is already paid, `ACCEPTED` that the customer was debited and the credit is queued,
@@ -495,7 +495,7 @@ public struct MerchantTransaction: Sendable, Hashable {
     /// Human label for `rail` — "Tap" / "QR" / "Scan". Derived by the SDK so both platforms
     /// word it identically; an unrecognised rail code is passed through unchanged.
     public let railLabel: String
-    /// Cardholder Name (EMV tag `5F20`) as the card presented it — on a Veyra token the card's
+    /// Cardholder Name (EMV tag `5F20`) as the token presented it — on a Veyra token the token's
     /// display name (e.g. "AFRIGO ****1234"), not a person's name. Nil on QR-MPM payments and
     /// on rows recorded before the SDK captured it.
     public let cardholderName: String?
@@ -599,7 +599,7 @@ public struct CreditConfirmation: Sendable, Hashable {
 /// `observeTransactionResolved(_:)` when a stored row stops being pending.
 ///
 /// The whole triple, because "it resolved" is not useful on its own: an app showing "processing"
-/// needs to know whether to print a receipt (`status == "APPROVED"`), tell the cashier the card
+/// needs to know whether to print a receipt (`status == "APPROVED"`), tell the cashier the token
 /// was refused (`"DECLINED"`, with `reason` naming the cause) or offer a retry (`"FAILED"` —
 /// nothing happened).
 ///
@@ -683,7 +683,7 @@ public struct MerchantReceipt: Sendable, Hashable {
     public let merchantTransactionReference: String
     public let transactionHash: String?
     public let qrPayload: String
-    /// Cardholder Name (EMV tag `5F20`) as the card presented it — the card's display name
+    /// Cardholder Name (EMV tag `5F20`) as the token presented it — the token's display name
     /// (e.g. "AFRIGO ****1234"), not a person's name. Nil on QR-MPM and on older rows.
     /// Merchant-side display only: it is not part of `qrPayload`, the format the customer
     /// wallet scans.
@@ -863,7 +863,7 @@ public final class VeyraSoftPOS: @unchecked Sendable {
 
     /// Contactless tap acceptance — the customer's Android Veyra wallet taps this iPhone.
     /// Reads Veyra's own application over CoreNFC; no Apple entitlement beyond
-    /// standard NFC tag reading, no scheme-card reading. Start a tap with `tap.start`.
+    /// standard NFC tag reading, no scheme-token reading. Start a tap with `tap.start`.
     public var tap: Tap { Tap(owner: self) }
 
     fileprivate func requireKmp() throws -> SoftposKmp {
@@ -1391,13 +1391,13 @@ public final class VeyraSoftPOS: @unchecked Sendable {
 
     // ── Tap state ───────────────────────────────────────────────────────────────────────────
 
-    /// True while a tap payment is mid-flight: a card has been detected and its dialogue, or the
-    /// online leg after it, is running. A tap that is armed and waiting for a card is not in
+    /// True while a tap payment is mid-flight: a token has been detected and its dialogue, or the
+    /// online leg after it, is running. A tap that is armed and waiting for a token is not in
     /// progress (see ``isAwaitingCardTap()``).
     public func isTransactionInProgress() -> Bool { currentTapPhase() == .inProgress }
 
-    /// True while a tap payment is armed and waiting for a card — started with `tap.start`, no
-    /// card seen yet.
+    /// True while a tap payment is armed and waiting for a token — started with `tap.start`, no
+    /// token seen yet.
     public func isAwaitingCardTap() -> Bool { currentTapPhase() == .awaitingCard }
 
     private func currentTapPhase() -> TapPaymentSession.Phase {
@@ -1913,38 +1913,38 @@ public struct TapRequest: Sendable, Hashable {
 /// but ``result(_:)`` and ``ended(outcome:)`` keeps the reader armed — like a physical terminal:
 /// show a transient hint and keep the waiting screen up.
 public enum TapEvent: Sendable {
-    /// The customer's phone connected and the Veyra application was selected — the card dialogue
+    /// The customer's phone connected and the Veyra application was selected — the token dialogue
     /// is running ("hold steady").
     case cardDetected
-    /// The customer's phone left the field while the card dialogue was still running — show
+    /// The customer's phone left the field while the token dialogue was still running — show
     /// "hold steady", keep the waiting screen up. A hint, not an outcome: the tap still ends in
     /// ``result(_:)``.
     case cardContactLost
-    /// Something other than a Veyra wallet was tapped — the reader stays armed; show "card not
+    /// Something other than a Veyra wallet was tapped — the reader stays armed; show "token not
     /// supported, try again".
     case unsupportedCard
-    /// The card conversation is finished and the payment is going online — "you can take the
-    /// phone away; contacting the bank". Nothing talks to the card after this point.
+    /// The token conversation is finished and the payment is going online — "you can take the
+    /// phone away; contacting the bank". Nothing talks to the token after this point.
     case cardReadingComplete
     /// The payment request is on its way to the gateway.
     case sendingRequestOnline
     /// The gateway's reply has arrived and is being read. The outcome still comes in ``result(_:)``.
     case receivingOnlineResponse
     /// The tap's outcome (any status) — final. A tap cancelled with `cancelPayment(merchantOrderID:)`
-    /// before its request was sent ends here as `NOT_SENT` / `CANCELLED` — also when the card had
+    /// before its request was sent ends here as `NOT_SENT` / `CANCELLED` — also when the token had
     /// already been read; one cancelled too late ends with its normal result.
     case result(TapResult)
-    /// iOS only: the system NFC sheet closed without a card dialogue (dismissed, timed out, or NFC
-    /// unavailable). When a card was already detected the tap still ends in ``result(_:)``.
+    /// iOS only: the system NFC sheet closed without a token dialogue (dismissed, timed out, or NFC
+    /// unavailable). When a token was already detected the tap still ends in ``result(_:)``.
     case ended(outcome: TapSessionOutcome)
 }
 
-/// How a tap reader session ended **without a card dialogue** — the typed form of what used to
+/// How a tap reader session ended **without a token dialogue** — the typed form of what used to
 /// be a raw string, so a host `switch` is exhaustive and the compiler flags a missed case.
 public enum TapSessionOutcome: String, Sendable {
     /// The merchant dismissed the system NFC sheet — dismiss quietly; not an error.
     case cancelled = "CANCELLED"
-    /// No card was presented before the reader's re-arm budget ran out — "try again".
+    /// No token was presented before the reader's re-arm budget ran out — "try again".
     case timeout = "TIMEOUT"
     /// Any other session invalidation — "something went wrong".
     case error = "ERROR"
@@ -1979,10 +1979,10 @@ public struct TapResult: Sendable {
     public let amountMinorUnits: Int64?
     /// Card scheme, e.g. `"VISA"`, `"MASTERCARD"`, `"AFRIGO"`.
     public let cardScheme: String?
-    /// The last four digits of the card or token, for the receipt.
+    /// The last four digits of the token, for the receipt.
     public let maskedTokenLast4: String?
-    /// Cardholder Name (EMV tag `5F20`) as the tapped card presented it — on a Veyra token the
-    /// card's display label (`AFRIGO ****1234`), not a person's name. Nil when the card carried
+    /// Cardholder Name (EMV tag `5F20`) as the tapped token presented it — on a Veyra token the
+    /// token's display label (`AFRIGO ****1234`), not a person's name. Nil when the token carried
     /// none.
     public let cardholderName: String?
     /// The merchant transaction reference the SDK minted for this payment — pass to
@@ -2025,7 +2025,7 @@ public struct TapResult: Sendable {
 /// ``CancelResult/tooLateToCancelRequestAlreadySent`` and the tap delivers its normal result.
 final class TapPaymentSession: @unchecked Sendable {
 
-    /// Where the tap is: armed and waiting for a card, a card's payment running, or over.
+    /// Where the tap is: armed and waiting for a token, a token's payment running, or over.
     enum Phase: Equatable {
         case awaitingCard
         case inProgress
@@ -2038,7 +2038,7 @@ final class TapPaymentSession: @unchecked Sendable {
     private var _phase: Phase = .awaitingCard
     private let onEnded: (TapPaymentSession) -> Void
     /// Keeps the screen awake from `start()` until the tap's `.result` or `.ended` — the iOS twin of
-    /// Android holding the get-paid screen on while a card payment is live. Released on deinit too.
+    /// Android holding the get-paid screen on while a token payment is live. Released on deinit too.
     private let keepAwake: ScreenAwakeToken
 
     var phase: Phase {
@@ -2103,8 +2103,8 @@ final class TapPaymentSession: @unchecked Sendable {
         case .result:
             advance(to: .ended)
         case .ended:
-            // The sheet closing while a card's payment runs does not end the payment: its result
-            // still comes. Closing while waiting for a card does.
+            // The sheet closing while a token's payment runs does not end the payment: its result
+            // still comes. Closing while waiting for a token does.
             if phase == .awaitingCard { advance(to: .ended) }
         case .cardContactLost, .unsupportedCard, .cardReadingComplete, .sendingRequestOnline,
              .receivingOnlineResponse:
@@ -2123,7 +2123,7 @@ final class TapPaymentSession: @unchecked Sendable {
     /// The Kotlin reader's events as ``TapEvent``s, delivered on the main queue.
     final class EventsBridge: NSObject, TapAcceptanceEvents {
         private let onEvent: @Sendable (TapEvent) -> Void
-        /// The tap is over (its result, or the reader ended without a card): let the screen sleep.
+        /// The tap is over (its result, or the reader ended without a token): let the screen sleep.
         private let onFinished: @Sendable () -> Void
         /// The owning session's phase hook, run synchronously before the event is dispatched.
         var onPhaseEvent: ((TapEvent) -> Void)?

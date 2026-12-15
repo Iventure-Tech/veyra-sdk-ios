@@ -1,4 +1,4 @@
-// Cancelling an add-card by its client request ID, and a scan-to-pay by its merchant order ID.
+// Cancelling an add-token by its client request ID, and a scan-to-pay by its merchant order ID.
 //
 // Kept in its own file, without `import VeyraKMP`: the shared core exports a type of the same name,
 // and a file that imports both cannot name `CancelResult` unqualified.
@@ -6,14 +6,14 @@ import Foundation
 @_spi(VeyraInternal) import VeyraCommon
 
 extension VeyraWallet {
-    /// Cancel the add-card you started with ``DigitiseParams/clientRequestID`` (``digitise(_:)``).
+    /// Cancel the add-token you started with ``DigitiseParams/clientRequestID`` (``digitise(_:)``).
     ///
     /// - ``CancelResult/cancelled`` — nothing was sent; `digitise` returns `NOT_SENT` /
-    ///   `CANCELLED`. Go back to the previous screen; the card can be added again.
+    ///   `CANCELLED`. Go back to the previous screen; the token can be added again.
     /// - ``CancelResult/tooLateToCancelRequestAlreadySent`` — the request has been sent. The
-    ///   add-card carries on and returns its normal result: show "This can no longer be
+    ///   add-token carries on and returns its normal result: show "This can no longer be
     ///   cancelled" and keep waiting for it.
-    /// - ``CancelResult/noDigitisationInProgressForClientRequestID`` — no add-card with that ID
+    /// - ``CancelResult/noDigitisationInProgressForClientRequestID`` — no add-token with that ID
     ///   is running (wrong ID, started without one, or already finished). Nothing changes.
     ///
     /// Answers at once and never throws.

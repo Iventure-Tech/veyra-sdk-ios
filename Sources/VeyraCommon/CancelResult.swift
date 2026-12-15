@@ -8,8 +8,8 @@ import VeyraKMP
 /// status: the call itself still ends with its own outcome.
 ///
 /// Every cancel names the call by a reference your app already holds: a payment by its merchant
-/// order ID, an add-card (digitisation) by its client request ID. A call can be cancelled only
-/// while its request is still on the device; once it has been sent, the payment or card may be
+/// order ID, an add-token (digitisation) by its client request ID. A call can be cancelled only
+/// while its request is still on the device; once it has been sent, the payment or token may be
 /// processed whatever the phone does next, so the cancel is refused and the call delivers its
 /// normal result.
 ///
@@ -19,7 +19,7 @@ import VeyraKMP
 /// | `TOO_LATE_TO_CANCEL_REQUEST_ALREADY_SENT` | The request has left the device. | "This can no longer be cancelled" — keep waiting for the call's result. |
 /// | `TOO_LATE_TO_CANCEL_TASK_ALREADY_PROCESSED` | The call had already finished. | The result already delivered. |
 /// | `NO_PAYMENT_IN_PROGRESS_FOR_ORDER_ID` | No payment with that order ID is running. | Nothing was in progress. |
-/// | `NO_DIGITISATION_IN_PROGRESS_FOR_CLIENT_REQUEST_ID` | No add-card with that client request ID is running. | Nothing was in progress. |
+/// | `NO_DIGITISATION_IN_PROGRESS_FOR_CLIENT_REQUEST_ID` | No add-token with that client request ID is running. | Nothing was in progress. |
 public enum CancelResult: String, Sendable, CaseIterable {
     /// Cancelled before anything was sent. The call ends `NOT_SENT` / `CANCELLED`; nothing was
     /// done, and the same reference can be used again.
@@ -32,8 +32,8 @@ public enum CancelResult: String, Sendable, CaseIterable {
     /// No payment with that merchant order ID is armed or running on this device — the ID is
     /// wrong, the payment was never started, or it ended before the cancel arrived. Nothing changes.
     case noPaymentInProgressForOrderID = "NO_PAYMENT_IN_PROGRESS_FOR_ORDER_ID"
-    /// No add-card with that client request ID is running on this device — the ID is wrong, the
-    /// add-card was started without one, or it ended before the cancel arrived. Nothing changes.
+    /// No add-token with that client request ID is running on this device — the ID is wrong, the
+    /// add-token was started without one, or it ended before the cancel arrived. Nothing changes.
     case noDigitisationInProgressForClientRequestID = "NO_DIGITISATION_IN_PROGRESS_FOR_CLIENT_REQUEST_ID"
 
     /// Maps the shared core's answer by its wire name. A name this build does not know reads as
@@ -55,7 +55,7 @@ public enum CancelResult: String, Sendable, CaseIterable {
 /// running stays cancellable even while the SDK is reconfigured or the customer switched.
 @_spi(VeyraInternal)
 public enum CancelRegistry {
-    /// SoftPOS: card tap, customer-QR charge, payment-QR create — by merchant order ID.
+    /// SoftPOS: token tap, customer-QR charge, payment-QR create — by merchant order ID.
     public static func softposPayment(merchantOrderID: String) -> CancelResult {
         CancelResult(kmp: CancellableCalls.companion.softposPayments.cancel(reference: merchantOrderID))
     }
@@ -65,7 +65,7 @@ public enum CancelRegistry {
         CancelResult(kmp: CancellableCalls.companion.walletPayments.cancel(reference: merchantOrderID))
     }
 
-    /// Wallet: add-card — by client request ID.
+    /// Wallet: add-token — by client request ID.
     public static func digitisation(clientRequestID: String) -> CancelResult {
         CancelResult(kmp: CancellableCalls.companion.digitisations.cancel(reference: clientRequestID))
     }

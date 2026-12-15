@@ -10,7 +10,7 @@ public protocol IdleTimerSwitch: AnyObject {
     var isIdleTimerDisabled: Bool? { get set }
 }
 
-/// Keeps the iPhone screen awake while a card can be tapped — the iOS twin of Android's
+/// Keeps the iPhone screen awake while a token can be tapped — the iOS twin of Android's
 /// `FLAG_KEEP_SCREEN_ON` hold. A screen that turns off ends the CoreNFC reader session, so a merchant
 /// waiting on a customer must not watch it dim mid-payment.
 ///
